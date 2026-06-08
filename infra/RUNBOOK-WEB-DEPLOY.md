@@ -5,22 +5,43 @@
 
 ---
 
-## Modelo de despliegue ACTUAL (as-is)
+## Modelo de despliegue ACTUAL (vigente desde 8-jun-2026) — imagen autocontenida
 
-El contenedor en producción **no** se creó con `docker compose`. Es un contenedor a mano:
+El contenedor corre una **imagen propia** construida con `infra/docker/web.Dockerfile`
+(deps y `.next` *baked*). **No** usa bind mount ni el `node_modules`/`.next` del host.
 
 | Campo | Valor |
 |---|---|
 | Nombre | `canguro-web` |
-| Imagen | `node:20` (genérica; **sin** dependencias baked) |
-| Comando | `node_modules/.bin/next start -p 3000` |
-| WORKDIR | `/repo/apps/web` |
-| Bind mount | `/opt/lyai/app/Canguro/Canguro` → `/repo` |
+| Imagen | `canguro-web:img` (build de `infra/docker/web.Dockerfile`) |
+| Comando | `pnpm start` (= `next start -p 3000`) |
+| WORKDIR | `/app/apps/web` |
+| Bind mount | **ninguno** (autocontenido) |
 | Red | `master_network` (Traefik resuelve `canguro-web:3000`) |
 | Routing | Traefik **file provider** (`~/traefik/config/routes.yml`), sin labels en el contenedor |
-| Env | `NODE_ENV=production`, `PORT=3000`, `HOSTNAME=0.0.0.0`, `NEXT_PUBLIC_API_URL=https://canguro.lyai.es/api` |
+| Env | `NODE_ENV=production`, `NEXT_PUBLIC_API_URL=https://canguro.lyai.es/api` |
 
-**Consecuencia clave:** el contenedor depende del `node_modules` y del `.next` que viven en el **disco del host** (`/opt/lyai/app/Canguro/Canguro`). No son suyos; los lee del bind mount.
+> `NEXT_PUBLIC_API_URL` se **hornea en build** (ARG en el Dockerfile): el bundle del cliente
+> lo necesita inyectado (si no, `lib/api.ts` cae a `http://localhost:4000/api`).
+
+### Build + deploy (modelo vigente)
+```bash
+cd /opt/lyai/app/Canguro/Canguro
+docker build -f infra/docker/web.Dockerfile -t canguro-web:img .
+docker rm -f canguro-web
+docker run -d --name canguro-web --network master_network --restart unless-stopped \
+  -e NODE_ENV=production -e NEXT_PUBLIC_API_URL=https://canguro.lyai.es/api \
+  canguro-web:img
+```
+Ventaja: un `pnpm build` en el working dir **ya no afecta** a producción. Coste: rebuild de imagen por deploy (lo normal). Tip: probar la imagen en un contenedor temporal antes de reemplazar el vivo.
+
+---
+
+## Modelo ANTERIOR (deprecado) — bind mount + `next start`
+
+> Hasta el 8-jun-2026 el contenedor era `node:20` con bind mount `/opt/lyai/app/Canguro/Canguro → /repo`
+> y cmd `node_modules/.bin/next start -p 3000`. Se documenta porque sigue siendo válido como
+> **recuperación de emergencia** y porque explica el incidente. **No es el modelo vigente.**
 
 ---
 
@@ -73,22 +94,14 @@ docker run -d --name canguro-web --network master_network --restart unless-stopp
 
 ---
 
-## ✅ Arreglo DURABLE recomendado (eliminar la fragilidad de raíz)
+## ✅ Arreglo DURABLE — APLICADO (8-jun-2026)
 
-El modelo "bind-mount + `next start`" es frágil porque acopla el proceso al disco vivo. La solución correcta es una **imagen autocontenida** (ya existe `infra/docker/web.Dockerfile`, con `node_modules` y `.next` baked):
+El modelo "bind-mount + `next start`" era frágil porque acoplaba el proceso al disco vivo.
+**Ya migrado** a la imagen autocontenida descrita en "Modelo de despliegue ACTUAL" (arriba):
+`infra/docker/web.Dockerfile` (deps + `.next` baked, `NEXT_PUBLIC_API_URL` horneada).
 
-```bash
-cd /opt/lyai/app/Canguro/Canguro
-docker build -f infra/docker/web.Dockerfile -t canguro-web:latest .
-docker rm -f canguro-web
-docker run -d --name canguro-web --network master_network --restart unless-stopped \
-  -e NODE_ENV=production -e NEXT_PUBLIC_API_URL=https://canguro.lyai.es/api \
-  canguro-web:latest
-```
-
-Ventajas: `pnpm build` en el working dir **ya no afecta** a producción; no depende de rutas del host; reinicios reproducibles. Coste: hay que rebuildar la imagen en cada deploy (lo normal).
-
-> Pendiente de decidir con Ignacio: migrar al modelo de imagen (recomendado) o mantener el bind-mount con la disciplina del procedimiento atómico de arriba.
+Resultado: `pnpm build` en el working dir **ya no afecta** a producción; sin dependencia de
+rutas del host; reinicios reproducibles. La causa raíz del incidente queda eliminada.
 
 ---
 

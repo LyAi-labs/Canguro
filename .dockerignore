@@ -1,0 +1,13 @@
+# Contexto de build limpio: nada de deps/builds locales ni VCS.
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+.git
+.gitignore
+*.log
+
+# Apps/artefactos que la imagen web no necesita
+apps/mobile
+infra/docker/data
+# Nota: NO excluir *.pdf — apps/web/public/informes/*.pdf son descargas del sitio.
