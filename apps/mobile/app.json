@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Canguro",
+    "slug": "canguro",
+    "scheme": "canguro",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF6EC"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "es.lyai.canguro"
+    },
+    "android": {
+      "package": "es.lyai.canguro",
+      "adaptiveIcon": {
+        "backgroundColor": "#FF6F61"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "//": "EXPO_PUBLIC_API_URL se inyecta vía env; este valor es fallback de dev.",
+      "apiUrl": "http://localhost:4000"
+    }
+  }
+}

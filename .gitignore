@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# env & secrets (TIER 1 security rule — NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+ACCESO-*.md
+
+# prisma
+packages/database/prisma/*.db
+
+# turbo
+.turbo/
+
+# informes: fragmentos HTML intermedios (la fuente versionada es reports.data.ts)
+apps/web/app/informes/_generated/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# expo
+apps/mobile/.expo/
+apps/mobile/dist/
+
+# uploads / minio local
+infra/docker/data/

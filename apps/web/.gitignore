@@ -1,0 +1,13 @@
+# Next.js
+/.next/
+/out/
+
+# Dependencias y build
+/node_modules
+*.tsbuildinfo
+next-env.d.ts.bak
+
+# Entorno (TIER 1: nunca commitear .env)
+.env
+.env.local
+.env*.local

@@ -1,0 +1,27 @@
+{
+  "name": "canguro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marketplace de canguros de confianza para Cataluña",
+  "packageManager": "pnpm@9.7.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @canguro/database generate",
+    "db:migrate": "pnpm --filter @canguro/database migrate",
+    "db:seed": "pnpm --filter @canguro/database seed",
+    "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infra/docker/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.9",
+    "typescript": "^5.5.4",
+    "prettier": "^3.3.3"
+  }
+}

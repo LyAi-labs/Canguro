@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Variables de la paleta de marca ───
+   Disponibles también fuera de Tailwind (p. ej. estilos de maplibre-gl). */
+:root {
+  --coral: #ff6b5e;
+  --coral-600: #ed5246;
+  --teal: #10b0a0;
+  --crema: #fff8f3;
+  --ink: #2c3444;
+  --ink-muted: #56627a;
+
+  --font-inter: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-crema-100 text-ink-800 antialiased;
+  }
+
+  /* Estados de foco accesibles y consistentes con la marca. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-coral-400 ring-offset-2 ring-offset-crema-100;
+  }
+}
+
+@layer components {
+  /* Contenedor central responsive (mobile-first). */
+  .container-app {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  /* ─── Render de informes (HTML generado desde Markdown vía pandoc) ───
+     Estiliza el contenido inyectado en /informes/[slug] con la paleta de marca.
+     Selecciona por etiqueta dentro de .report-prose para no depender de clases. */
+  .report-prose {
+    @apply text-ink-700 leading-relaxed;
+  }
+  .report-prose h1 {
+    @apply mb-4 mt-2 border-b-2 border-coral-200 pb-2 text-3xl font-extrabold tracking-tight text-coral-600;
+  }
+  .report-prose h2 {
+    @apply mb-3 mt-10 border-b border-crema-300 pb-1.5 text-2xl font-extrabold tracking-tight text-ink-800;
+  }
+  .report-prose h3 {
+    @apply mb-2 mt-7 text-lg font-bold text-teal-600;
+  }
+  .report-prose h4 {
+    @apply mb-2 mt-5 font-bold text-ink-800;
+  }
+  .report-prose p {
+    @apply my-3.5;
+  }
+  .report-prose a {
+    @apply font-medium text-coral-600 underline underline-offset-2 hover:text-coral-700;
+  }
+  .report-prose strong {
+    @apply font-bold text-ink-800;
+  }
+  .report-prose ul {
+    @apply my-3.5 list-disc space-y-1.5 pl-5;
+  }
+  .report-prose ol {
+    @apply my-3.5 list-decimal space-y-1.5 pl-5;
+  }
+  .report-prose li {
+    @apply pl-1;
+  }
+  .report-prose blockquote {
+    @apply my-5 rounded-r-2xl border-l-4 border-coral-500 bg-crema-50 px-4 py-3 text-ink-700;
+  }
+  .report-prose blockquote p {
+    @apply my-1.5;
+  }
+  .report-prose hr {
+    @apply my-8 border-t border-crema-300;
+  }
+  .report-prose code {
+    @apply rounded-md border border-crema-300 bg-crema-50 px-1.5 py-0.5 text-sm text-coral-700;
+  }
+  .report-prose pre {
+    @apply my-5 overflow-x-auto rounded-2xl bg-ink-800 p-4 text-sm leading-relaxed text-crema-100;
+  }
+  .report-prose pre code {
+    @apply border-0 bg-transparent p-0 text-crema-100;
+  }
+  /* Tablas comparativas — corazón de los informes */
+  .report-prose .table-wrap,
+  .report-prose table {
+    @apply my-5 w-full;
+  }
+  .report-prose table {
+    @apply block overflow-x-auto border-collapse rounded-xl text-sm sm:table;
+  }
+  .report-prose thead {
+    @apply bg-ink-800 text-left text-white;
+  }
+  .report-prose th {
+    @apply border border-ink-700 px-3 py-2 align-top font-semibold;
+  }
+  .report-prose td {
+    @apply border border-crema-300 px-3 py-2 align-top;
+  }
+  .report-prose tbody tr:nth-child(even) {
+    @apply bg-crema-50;
+  }
+}
